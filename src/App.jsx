@@ -102,6 +102,14 @@ export default function App() {
 
   function cerrarReserva() {
     setModal({ abierto: false, preseleccion: null })
+    // por si se acaba de reservar algo: que "Mis turnos" lo muestre ya mismo,
+    // sin esperar a que se recargue la página
+    cargarMisTurnos()
+  }
+
+  function cerrarMembresia() {
+    setMembresiaAbierta(false)
+    cargarMisTurnos()
   }
 
   // Ruta privada de los barberos: se entra con la cuenta, como los clientes
@@ -123,7 +131,10 @@ export default function App() {
       <Header
         onReservar={abrirReserva}
         onCuenta={() => setCuentaAbierta(true)}
-        onMisTurnos={() => setMisTurnosAbierto(true)}
+        onMisTurnos={() => {
+          cargarMisTurnos()
+          setMisTurnosAbierto(true)
+        }}
         usuario={usuario}
         tieneTelefono={Boolean(telefonoUsuario)}
         hayTurnoAgendado={hayTurnoAgendado}
@@ -206,7 +217,7 @@ export default function App() {
       <MembresiaModal
         abierto={membresiaAbierta}
         usuario={usuario}
-        onCerrar={() => setMembresiaAbierta(false)}
+        onCerrar={cerrarMembresia}
       />
     </>
   )
