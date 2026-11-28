@@ -1,5 +1,6 @@
-// Temática de fin de año: para probar, fácil de apagar cambiando esto a false
-export const TEMA_NAVIDAD = true
+// Temática de fin de año: apagada hasta más cerca de la fecha (el código
+// queda listo, solo hay que volver esto a "true" para prenderla de nuevo)
+export const TEMA_NAVIDAD = false
 
 export const NEGOCIO = {
   nombre: '7 Navajas Barber',
