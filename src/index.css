@@ -4058,8 +4058,17 @@ section {
 
 /* ================= Temática de fin de año ================= */
 /* Puramente decorativo (pointer-events: none en todo). Se apaga con
-   TEMA_NAVIDAD en data/negocio.js. Solo usa los colores ya existentes de
-   la marca: nada de rojo (reservado para errores) ni verde. */
+   TEMA_NAVIDAD en data/negocio.js. El resto de la web sigue con su
+   paleta de siempre: estos colores son solo para los agregados
+   navideños (guirnalda y arbolito), separados de --rojo (que sigue
+   siendo solo para errores). */
+:root {
+  --navidad-rojo: #d93a3a;
+  --navidad-verde: #2f6b4a;
+  --navidad-verde-oscuro: #1a3f2c;
+  --navidad-verde-claro: #5fae7f;
+  --navidad-blanco: #ffffff;
+}
 
 .navidad {
   pointer-events: none;
@@ -4088,18 +4097,18 @@ section {
 }
 
 .navidad-luz.tono-0 {
-  background: var(--bronce);
-  box-shadow: 0 0 6px 1px rgba(201, 162, 74, 0.85);
+  background: var(--navidad-rojo);
+  box-shadow: 0 0 6px 1px rgba(217, 58, 58, 0.85);
 }
 
 .navidad-luz.tono-1 {
-  background: var(--bronce-claro);
-  box-shadow: 0 0 6px 1px rgba(227, 197, 126, 0.85);
+  background: var(--navidad-verde-claro);
+  box-shadow: 0 0 6px 1px rgba(95, 174, 127, 0.85);
 }
 
 .navidad-luz.tono-2 {
-  background: var(--hueso);
-  box-shadow: 0 0 6px 1px rgba(236, 231, 221, 0.7);
+  background: var(--navidad-blanco);
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.8);
 }
 
 @keyframes navidad-parpadeo {
@@ -4129,8 +4138,8 @@ section {
 .navidad-copo {
   position: absolute;
   top: -10%;
-  color: rgba(236, 231, 221, 0.7);
-  text-shadow: 0 0 4px rgba(236, 231, 221, 0.4);
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
   animation-name: navidad-caer;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -4154,8 +4163,8 @@ section {
 }
 
 .navidad-arbolito-silueta {
-  fill: rgba(201, 162, 74, 0.1);
-  stroke: var(--bronce);
+  fill: var(--navidad-verde);
+  stroke: var(--navidad-verde-oscuro);
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
@@ -4166,23 +4175,25 @@ section {
 
 .navidad-arbolito-luz {
   animation: navidad-parpadeo 2.2s ease-in-out infinite;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.6;
 }
 
 .navidad-arbolito-luz.tono-0 {
-  fill: var(--bronce);
+  fill: var(--navidad-rojo);
 }
 
 .navidad-arbolito-luz.tono-1 {
-  fill: var(--bronce-claro);
+  fill: var(--navidad-verde-claro);
 }
 
 .navidad-arbolito-luz.tono-2 {
-  fill: var(--hueso);
+  fill: var(--navidad-blanco);
 }
 
 .navidad-arbolito-estrella {
-  fill: var(--bronce-claro);
-  filter: drop-shadow(0 0 4px rgba(227, 197, 126, 0.9));
+  fill: var(--navidad-blanco);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
 }
 
 @media (max-width: 640px) {
