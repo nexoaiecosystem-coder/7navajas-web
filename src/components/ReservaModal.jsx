@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useCatalogo } from '../lib/catalogo'
 import { fotoServicio } from '../data/fotosServicios'
-import { HORARIOS, SLOTS_EXTRA, CICLO_FIDELIDAD } from '../data/negocio'
+import { HORARIOS, SLOTS_EXTRA, CICLO_FIDELIDAD, inicioSemana, rachaDesde } from '../data/negocio'
 import ImgFade from './ImgFade'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
@@ -238,14 +238,14 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
     }
   }, [abierto, form.barbero, form.fecha])
 
-  // Fidelidad: cuántos cortes confirmados lleva ese teléfono (para avisar,
-  // antes de confirmar, si este turno le va a salir gratis). El precio real
-  // se recalcula de nuevo justo antes de guardar, por las dudas.
-  const [cicloFidelidad, setCicloFidelidad] = useState(null)
+  // Fidelidad: hay que venir semana tras semana, sin faltar ninguna (para
+  // avisar, antes de confirmar, si este turno le va a salir gratis). El
+  // precio real se recalcula de nuevo justo antes de guardar, por las dudas.
+  const [semanasConCorte, setSemanasConCorte] = useState(null)
   useEffect(() => {
     const telefonoDigitos = form.telefono.replace(/\D/g, '')
     if (!abierto || paso !== 'confirmar' || !supabase || telefonoDigitos.length < 8) {
-      setCicloFidelidad(null)
+      setSemanasConCorte(null)
       return
     }
     let cancelado = false
@@ -253,7 +253,8 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
       .rpc('turnos_por_telefono', { p_telefono: telefonoDigitos, p_desde: '2000-01-01' })
       .then(({ data, error }) => {
         if (cancelado || error) return
-        setCicloFidelidad((data || []).filter((t) => t.estado === 'confirmado' && !t.no_asistio).length)
+        const confirmados = (data || []).filter((t) => t.estado === 'confirmado' && !t.no_asistio)
+        setSemanasConCorte(new Set(confirmados.map((t) => inicioSemana(t.fecha))))
       })
     return () => {
       cancelado = true
@@ -286,7 +287,13 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
           .filter((s) => !enElPasado(s))
           .filter((s) => !horasOcupadas.includes(s))
   const esHoraExtra = horasExtra.includes(form.hora)
-  const esSextoGratis = cicloFidelidad !== null && (cicloFidelidad + 1) % CICLO_FIDELIDAD === 0
+  const esSextoGratis = (() => {
+    if (!semanasConCorte || !form.fecha) return false
+    const semanaNueva = inicioSemana(form.fecha)
+    const semanas = new Set(semanasConCorte)
+    semanas.add(semanaNueva)
+    return rachaDesde(semanas, semanaNueva) % CICLO_FIDELIDAD === 0
+  })()
 
   function elegirServicio(id) {
     setForm((f) => ({ ...f, servicio: id }))
@@ -335,8 +342,11 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
         p_desde: '2000-01-01',
       })
       if (historial) {
-        const confirmados = historial.filter((t) => t.estado === 'confirmado' && !t.no_asistio).length
-        eraSextoGratis = (confirmados + 1) % CICLO_FIDELIDAD === 0
+        const confirmados = historial.filter((t) => t.estado === 'confirmado' && !t.no_asistio)
+        const semanaNueva = inicioSemana(form.fecha)
+        const semanas = new Set(confirmados.map((t) => inicioSemana(t.fecha)))
+        semanas.add(semanaNueva)
+        eraSextoGratis = rachaDesde(semanas, semanaNueva) % CICLO_FIDELIDAD === 0
       }
       const precioBase = eraExtra ? precioConRecargo(servicioElegido?.precio) : (servicioElegido?.precio ?? 0)
 

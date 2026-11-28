@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useCatalogo } from '../lib/catalogo'
-import { CICLO_FIDELIDAD, NOMBRES_DIA } from '../data/negocio'
+import { CICLO_FIDELIDAD, NOMBRES_DIA, inicioSemana, semanaAnterior, rachaDesde } from '../data/negocio'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
 const hoy = () => {
@@ -135,10 +135,17 @@ export default function MisTurnosModal({ abierto, usuario, turnos, onReservar, o
 
   const cargando = turnos === null
   const turnosProximos = (turnos || []).filter((t) => t.fecha >= hoy())
-  const turnosPasados = (turnos || []).filter((t) => t.fecha < hoy())
-  const asistencias = turnosPasados.filter((t) => t.estado === 'confirmado' && !t.no_asistio).length
-  const enElCiclo = asistencias % CICLO_FIDELIDAD
-  const circulosLlenos = enElCiclo === 0 && asistencias > 0 ? CICLO_FIDELIDAD : enElCiclo
+
+  // Racha de semanas seguidas viniendo a cortarse (si falta una semana, se
+  // corta y arranca de cero). La semana actual, si todavía no tiene corte,
+  // no rompe la racha por sí sola: puede que todavía no haya pasado.
+  const confirmados = (turnos || []).filter((t) => t.estado === 'confirmado' && !t.no_asistio)
+  const semanasConCorte = new Set(confirmados.map((t) => inicioSemana(t.fecha)))
+  const semanaHoy = inicioSemana(hoy())
+  const semanaBase = semanasConCorte.has(semanaHoy) ? semanaHoy : semanaAnterior(semanaHoy)
+  const racha = rachaDesde(semanasConCorte, semanaBase)
+  const enElCiclo = racha % CICLO_FIDELIDAD
+  const circulosLlenos = enElCiclo === 0 && racha > 0 ? CICLO_FIDELIDAD : enElCiclo
   const corteGratisListo = circulosLlenos === CICLO_FIDELIDAD
 
   return (
@@ -217,8 +224,8 @@ export default function MisTurnosModal({ abierto, usuario, turnos, onReservar, o
           <h3 className="editor-titulo">Tu fidelidad</h3>
           <p className="paso-nota">
             {corteGratisListo
-              ? '¡Completaste el ciclo! Tu próximo corte es gratis 🎉'
-              : `Te ${CICLO_FIDELIDAD - circulosLlenos === 1 ? 'falta' : 'faltan'} ${CICLO_FIDELIDAD - circulosLlenos} ${CICLO_FIDELIDAD - circulosLlenos === 1 ? 'corte' : 'cortes'} para el corte gratis.`}
+              ? '¡Viniste 6 semanas seguidas! Tu próximo corte es gratis 🎉'
+              : `Te ${CICLO_FIDELIDAD - circulosLlenos === 1 ? 'falta' : 'faltan'} ${CICLO_FIDELIDAD - circulosLlenos} ${CICLO_FIDELIDAD - circulosLlenos === 1 ? 'semana seguida' : 'semanas seguidas'} más para el corte gratis.`}
           </p>
           <div className="fidelidad-circulos">
             {Array.from({ length: CICLO_FIDELIDAD }, (_, i) => (
@@ -235,8 +242,8 @@ export default function MisTurnosModal({ abierto, usuario, turnos, onReservar, o
             ))}
           </div>
           <p className="fidelidad-nota">
-            Cada {CICLO_FIDELIDAD} cortes que vengas, el {CICLO_FIDELIDAD}° te sale gratis. Se
-            suman cuando venís al turno y el barbero confirma tu asistencia.
+            Si venís una vez por semana sin faltar ninguna, al {CICLO_FIDELIDAD}° corte seguido te
+            sale gratis. Si te salteás una semana sin cortarte, la racha vuelve a cero.
           </p>
         </div>
       </div>

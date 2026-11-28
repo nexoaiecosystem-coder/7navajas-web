@@ -24,9 +24,37 @@ export const HORARIOS = [
 // cualquier día que la barbería ya trabaje
 export const SLOTS_EXTRA = 4
 
-// Fidelidad: cada tantos cortes confirmados (y a los que el cliente fue), el
-// último de la tanda sale gratis
+// Fidelidad: hace falta venir semana tras semana, sin faltar ninguna, para
+// que el último de la tanda salga gratis. Si se salta una semana, la racha
+// se corta y arranca de cero.
 export const CICLO_FIDELIDAD = 6
+
+// Lunes (inicio de semana) de la semana que contiene esa fecha
+export function inicioSemana(fechaStr) {
+  const d = new Date(fechaStr + 'T12:00:00')
+  const diasDesdeLunes = (d.getDay() + 6) % 7
+  d.setDate(d.getDate() - diasDesdeLunes)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export function semanaAnterior(semanaStr) {
+  const d = new Date(semanaStr + 'T12:00:00')
+  d.setDate(d.getDate() - 7)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Cuántas semanas seguidas (contando hacia atrás desde "semanaInicial",
+// incluida) tienen al menos un corte confirmado. Corta en la primera semana
+// sin corte: ahí se rompe la racha.
+export function rachaDesde(semanasConCorte, semanaInicial) {
+  let racha = 0
+  let cursor = semanaInicial
+  while (semanasConCorte.has(cursor)) {
+    racha++
+    cursor = semanaAnterior(cursor)
+  }
+  return racha
+}
 
 // Nombres de día para la membresía (el mismo índice que HORARIOS: getDay())
 export const NOMBRES_DIA = [
