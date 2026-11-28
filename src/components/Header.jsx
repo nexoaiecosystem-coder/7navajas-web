@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import logo from '../assets/logo.jpg'
+import { TEMA_NAVIDAD } from '../data/negocio'
+
+const CANTIDAD_LUCES = 24
 
 const SECCIONES = [
   { href: '#servicios', label: 'Servicios' },
@@ -13,6 +16,16 @@ const SECCIONES = [
 
 export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tieneTelefono, hayTurnoAgendado }) {
   const [menuAbierto, setMenuAbierto] = useState(false)
+
+  const lucesNavidad = useMemo(
+    () =>
+      Array.from({ length: CANTIDAD_LUCES }, (_, i) => ({
+        id: i,
+        demora: Math.random() * 3,
+        tono: i % 3,
+      })),
+    [],
+  )
 
   useEffect(() => {
     if (!menuAbierto) return
@@ -64,6 +77,17 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
             </button>
           </div>
         </div>
+        {TEMA_NAVIDAD && (
+          <div className="navidad-guirnalda" aria-hidden="true">
+            {lucesNavidad.map((l) => (
+              <span
+                key={l.id}
+                className={`navidad-luz tono-${l.tono}`}
+                style={{ animationDelay: `${l.demora}s` }}
+              />
+            ))}
+          </div>
+        )}
         {tieneTelefono && (
           <button
             className={hayTurnoAgendado ? 'mis-turnos-tag tintineo' : 'mis-turnos-tag'}

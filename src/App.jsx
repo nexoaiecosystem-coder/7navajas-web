@@ -17,6 +17,8 @@ import Ubicacion from './components/Ubicacion'
 import Contacto from './components/Contacto'
 import Footer from './components/Footer'
 import Separador from './components/Separador'
+import Navidad from './components/Navidad'
+import { TEMA_NAVIDAD } from './data/negocio'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
 const hoy = () => {
@@ -128,6 +130,7 @@ export default function App() {
 
   return (
     <>
+      {TEMA_NAVIDAD && <Navidad />}
       <Header
         onReservar={abrirReserva}
         onCuenta={() => setCuentaAbierta(true)}

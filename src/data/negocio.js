@@ -1,3 +1,6 @@
+// Temática de fin de año: para probar, fácil de apagar cambiando esto a false
+export const TEMA_NAVIDAD = true
+
 export const NEGOCIO = {
   nombre: '7 Navajas Barber',
   instagram: '7navajas.barber',
