@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import logo from '../assets/logo.jpg'
 import { TEMA_NAVIDAD } from '../data/negocio'
 
-const CANTIDAD_LUCES = 24
+const CANTIDAD_LUCES = 30
+const LAZOS_GUIRNALDA = 5
+const CAIDA_MAX = 9
+
+// cuánto "cuelga" la guirnalda en ese punto (0 a 1 de izquierda a derecha):
+// siempre hacia abajo, como colgada de dos puntos, nunca para arriba
+function caidaGuirnalda(fraccion) {
+  return CAIDA_MAX * Math.sin(fraccion * Math.PI * LAZOS_GUIRNALDA) ** 2
+}
 
 const SECCIONES = [
   { href: '#servicios', label: 'Servicios' },
@@ -19,13 +27,28 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
 
   const lucesNavidad = useMemo(
     () =>
-      Array.from({ length: CANTIDAD_LUCES }, (_, i) => ({
-        id: i,
-        demora: Math.random() * 3,
-        tono: i % 3,
-      })),
+      Array.from({ length: CANTIDAD_LUCES }, (_, i) => {
+        const fraccion = (i + 1) / (CANTIDAD_LUCES + 1)
+        return {
+          id: i,
+          izquierda: fraccion * 100,
+          caida: caidaGuirnalda(fraccion),
+          demora: Math.random() * 3,
+          tono: i % 3,
+        }
+      }),
     [],
   )
+
+  // el cable del que cuelgan las luces: mismos puntos, más densos, para que
+  // la curva se vea lisa y no quede "poligonal"
+  const cableNavidad = useMemo(() => {
+    const PUNTOS = 60
+    return Array.from({ length: PUNTOS + 1 }, (_, i) => {
+      const fraccion = i / PUNTOS
+      return `${(fraccion * 100).toFixed(2)},${caidaGuirnalda(fraccion).toFixed(2)}`
+    }).join(' ')
+  }, [])
 
   useEffect(() => {
     if (!menuAbierto) return
@@ -79,11 +102,22 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
         </div>
         {TEMA_NAVIDAD && (
           <div className="navidad-guirnalda" aria-hidden="true">
+            <svg
+              className="navidad-guirnalda-cable"
+              viewBox={`0 0 100 ${CAIDA_MAX + 4}`}
+              preserveAspectRatio="none"
+            >
+              <polyline points={cableNavidad} />
+            </svg>
             {lucesNavidad.map((l) => (
               <span
                 key={l.id}
                 className={`navidad-luz tono-${l.tono}`}
-                style={{ animationDelay: `${l.demora}s` }}
+                style={{
+                  left: `${l.izquierda}%`,
+                  top: `${l.caida}px`,
+                  animationDelay: `${l.demora}s`,
+                }}
               />
             ))}
           </div>
