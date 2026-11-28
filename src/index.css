@@ -4165,3 +4165,57 @@ section {
   100% { transform: translate(var(--deriva), 110vh) rotate(220deg); opacity: 0; }
 }
 
+/* adornitos que titilan en las tarjetas de todo el sitio (no solo el
+   inicio): servicios, barberos, contacto y reseñas. ".navidad ~ main"
+   solo aplica cuando el componente <Navidad> se renderizó antes que
+   <main> (o sea, con TEMA_NAVIDAD activo): nada de JS extra. */
+.navidad ~ main .servicio-card,
+.navidad ~ main .barbero-card,
+.navidad ~ main .contacto-card,
+.navidad ~ main .resenia {
+  position: relative;
+}
+
+.navidad ~ main .servicio-card::after,
+.navidad ~ main .barbero-card::after,
+.navidad ~ main .contacto-card::after,
+.navidad ~ main .resenia::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  z-index: 2;
+  animation: navidad-parpadeo 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.navidad ~ main .servicio-card:nth-of-type(3n+1)::after,
+.navidad ~ main .barbero-card:nth-of-type(3n+1)::after,
+.navidad ~ main .contacto-card:nth-of-type(3n+1)::after,
+.navidad ~ main .resenia:nth-of-type(3n+1)::after {
+  background: var(--navidad-rojo);
+  box-shadow: 0 0 6px 1px rgba(217, 58, 58, 0.85);
+  animation-delay: 0s;
+}
+
+.navidad ~ main .servicio-card:nth-of-type(3n+2)::after,
+.navidad ~ main .barbero-card:nth-of-type(3n+2)::after,
+.navidad ~ main .contacto-card:nth-of-type(3n+2)::after,
+.navidad ~ main .resenia:nth-of-type(3n+2)::after {
+  background: var(--navidad-verde);
+  box-shadow: 0 0 6px 1px rgba(95, 174, 127, 0.85);
+  animation-delay: 0.8s;
+}
+
+.navidad ~ main .servicio-card:nth-of-type(3n)::after,
+.navidad ~ main .barbero-card:nth-of-type(3n)::after,
+.navidad ~ main .contacto-card:nth-of-type(3n)::after,
+.navidad ~ main .resenia:nth-of-type(3n)::after {
+  background: var(--navidad-blanco);
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.8);
+  animation-delay: 1.6s;
+}
+
