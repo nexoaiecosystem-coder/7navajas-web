@@ -32,7 +32,7 @@ export default function Servicios({ onReservar }) {
         </Reveal>
 
         <p className="aviso-festivo">
-          🎄 Por las fiestas, los precios suben un {RECARGO_FESTIVO_PORCENTAJE}% el{' '}
+          🎄 Por las fiestas, los precios suben un {Math.round(RECARGO_FESTIVO_PORCENTAJE)}% el{' '}
           {fechasFestivasLindas()}.
         </p>
 

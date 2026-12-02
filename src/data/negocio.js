@@ -28,10 +28,17 @@ export const HORARIOS = [
 export const SLOTS_EXTRA = 4
 
 // Fechas de fin de año con recargo (Nochebuena, Navidad y el sábado
-// siguiente). El porcentaje es un valor de arranque: cambiarlo acá apenas
-// el dueño lo defina.
+// siguiente).
 export const FECHAS_FESTIVAS = ['2026-12-24', '2026-12-25', '2026-12-26']
-export const RECARGO_FESTIVO_PORCENTAJE = 20
+
+// El % se calcula a partir de la referencia que dio el dueño: el corte
+// degradé (normalmente $350) pasa a valer $500 esos días. El mismo
+// porcentaje se aplica a todos los servicios, no solo al degradé.
+const PRECIO_REFERENCIA_NORMAL = 350
+const PRECIO_REFERENCIA_FESTIVO = 500
+export const RECARGO_FESTIVO_PORCENTAJE =
+  ((PRECIO_REFERENCIA_FESTIVO - PRECIO_REFERENCIA_NORMAL) / PRECIO_REFERENCIA_NORMAL) * 100
+
 export const esFechaFestiva = (fechaStr) => FECHAS_FESTIVAS.includes(fechaStr)
 
 // "24, 25 y 26 de diciembre" a partir de FECHAS_FESTIVAS, para avisos

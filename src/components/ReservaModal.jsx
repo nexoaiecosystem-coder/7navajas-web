@@ -541,8 +541,8 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                   onElegir={(f) => setForm((frm) => ({ ...frm, fecha: f, hora: '' }))}
                 />
                 <p className="aviso-festivo">
-                  🎄 El {fechasFestivasLindas()} los precios suben un {RECARGO_FESTIVO_PORCENTAJE}%
-                  por las fiestas.
+                  🎄 El {fechasFestivasLindas()} los precios suben un{' '}
+                  {Math.round(RECARGO_FESTIVO_PORCENTAJE)}% por las fiestas.
                 </p>
                 {!form.fecha ? (
                   <p className="paso-nota">Elegí una fecha para ver los horarios libres.</p>
@@ -582,7 +582,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                     {esDiaFestivo && (
                       <p className="paso-nota">
                         Esta fecha es festiva: el precio de este servicio sube un{' '}
-                        {RECARGO_FESTIVO_PORCENTAJE}%.
+                        {Math.round(RECARGO_FESTIVO_PORCENTAJE)}%.
                       </p>
                     )}
                   </>
