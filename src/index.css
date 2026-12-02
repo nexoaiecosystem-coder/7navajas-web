@@ -1198,6 +1198,16 @@ section {
   50% { background-position: 100% 50%; }
 }
 
+.franja-festiva-texto {
+  display: inline-block;
+  animation: franja-festiva-bombeo 1.8s ease-in-out infinite;
+}
+
+@keyframes franja-festiva-bombeo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
 @media (max-width: 480px) {
   .franja-festiva {
     font-size: 0.82rem;

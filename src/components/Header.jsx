@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import logo from '../assets/logo.jpg'
-import { TEMA_NAVIDAD } from '../data/negocio'
+import { TEMA_NAVIDAD, FECHAS_FESTIVAS, fechasFestivasLindas } from '../data/negocio'
 
 const CANTIDAD_LUCES = 30
 const LAZOS_GUIRNALDA = 5
@@ -100,6 +100,13 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
             </button>
           </div>
         </div>
+        {FECHAS_FESTIVAS.length > 0 && (
+          <p className="franja-festiva">
+            <span className="franja-festiva-texto">
+              🎄 Precios especiales el {fechasFestivasLindas()} por las fiestas de fin de año.
+            </span>
+          </p>
+        )}
         {TEMA_NAVIDAD && (
           <div className="navidad-guirnalda" aria-hidden="true">
             <svg
