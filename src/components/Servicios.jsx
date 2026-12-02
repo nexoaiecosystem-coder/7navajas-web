@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCatalogo } from '../lib/catalogo'
 import { fotoServicio } from '../data/fotosServicios'
-import { RECARGO_FESTIVO_PORCENTAJE, fechasFestivasLindas } from '../data/negocio'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
 
@@ -30,11 +29,6 @@ export default function Servicios({ onReservar }) {
           <span className="section-tag">Lista de precios</span>
           <h2 className="section-title">Servicios</h2>
         </Reveal>
-
-        <p className="aviso-festivo">
-          🎄 Por las fiestas, los precios suben un {Math.round(RECARGO_FESTIVO_PORCENTAJE)}% el{' '}
-          {fechasFestivasLindas()}.
-        </p>
 
         <button
           className="servicios-toggle"

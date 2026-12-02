@@ -18,7 +18,7 @@ import Contacto from './components/Contacto'
 import Footer from './components/Footer'
 import Separador from './components/Separador'
 import Navidad from './components/Navidad'
-import { TEMA_NAVIDAD } from './data/negocio'
+import { TEMA_NAVIDAD, FECHAS_FESTIVAS, fechasFestivasLindas } from './data/negocio'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
 const hoy = () => {
@@ -142,6 +142,11 @@ export default function App() {
         tieneTelefono={Boolean(telefonoUsuario)}
         hayTurnoAgendado={hayTurnoAgendado}
       />
+      {FECHAS_FESTIVAS.length > 0 && (
+        <p className="franja-festiva">
+          🎄 Precios especiales el {fechasFestivasLindas()} por las fiestas de fin de año.
+        </p>
+      )}
       <main>
         <Hero onReservar={abrirReserva} />
         <Separador />

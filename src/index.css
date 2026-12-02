@@ -1172,6 +1172,39 @@ section {
   margin: -0.6rem 0 1.25rem;
 }
 
+/* franja destacada debajo del header: lo más visible del sitio, para
+   avisar de entrada que hay precios especiales por las fiestas */
+.franja-festiva {
+  text-align: center;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-cuerpo);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--hueso);
+  background: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.28),
+    rgba(217, 58, 58, 0.28),
+    rgba(95, 174, 127, 0.28),
+    rgba(201, 162, 74, 0.28)
+  );
+  background-size: 300% 100%;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+  animation: franja-festiva-brillo 6s ease-in-out infinite;
+}
+
+@keyframes franja-festiva-brillo {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (max-width: 480px) {
+  .franja-festiva {
+    font-size: 0.82rem;
+    padding: 0.55rem 0.7rem;
+  }
+}
+
 /* ---------- Galería ---------- */
 .galeria-grid {
   display: grid;
