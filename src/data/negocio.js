@@ -27,6 +27,24 @@ export const HORARIOS = [
 // cualquier día que la barbería ya trabaje
 export const SLOTS_EXTRA = 4
 
+// Fechas de fin de año con recargo (Nochebuena, Navidad y el sábado
+// siguiente). El porcentaje es un valor de arranque: cambiarlo acá apenas
+// el dueño lo defina.
+export const FECHAS_FESTIVAS = ['2026-12-24', '2026-12-25', '2026-12-26']
+export const RECARGO_FESTIVO_PORCENTAJE = 20
+export const esFechaFestiva = (fechaStr) => FECHAS_FESTIVAS.includes(fechaStr)
+
+// "24, 25 y 26 de diciembre" a partir de FECHAS_FESTIVAS, para avisos
+export function fechasFestivasLindas() {
+  if (FECHAS_FESTIVAS.length === 0) return ''
+  const fechas = FECHAS_FESTIVAS.map((f) => new Date(f + 'T12:00:00'))
+  const dias = fechas.map((d) => d.getDate())
+  const mes = fechas[fechas.length - 1].toLocaleDateString('es-UY', { month: 'long' })
+  const listaDias =
+    dias.length === 1 ? `${dias[0]}` : `${dias.slice(0, -1).join(', ')} y ${dias[dias.length - 1]}`
+  return `${listaDias} de ${mes}`
+}
+
 // Fidelidad: hace falta venir semana tras semana, sin faltar ninguna, para
 // que el último de la tanda salga gratis. Si se salta una semana, la racha
 // se corta y arranca de cero.

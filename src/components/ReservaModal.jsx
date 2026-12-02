@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useCatalogo } from '../lib/catalogo'
 import { fotoServicio } from '../data/fotosServicios'
-import { HORARIOS, SLOTS_EXTRA, CICLO_FIDELIDAD, inicioSemana, rachaDesde } from '../data/negocio'
+import {
+  HORARIOS,
+  SLOTS_EXTRA,
+  CICLO_FIDELIDAD,
+  inicioSemana,
+  rachaDesde,
+  esFechaFestiva,
+  RECARGO_FESTIVO_PORCENTAJE,
+  fechasFestivasLindas,
+} from '../data/negocio'
 import ImgFade from './ImgFade'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
@@ -266,7 +275,14 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
   const servicioElegido = servicios.find((s) => s.id === form.servicio)
   const barberoElegido = barberos.find((b) => b.id === form.barbero)
   const datosListos = Boolean(usuario && form.nombre && form.telefono)
-  const precioConRecargo = (base) => Math.round((base || 0) * (1 + recargoExtra / 100))
+  const esDiaFestivo = esFechaFestiva(form.fecha)
+  // los recargos se combinan si llegan a coincidir (fuera de hora + fecha festiva)
+  const precioConRecargos = (base, { extra = false, festivo = false } = {}) => {
+    let precio = base || 0
+    if (extra) precio *= 1 + recargoExtra / 100
+    if (festivo) precio *= 1 + RECARGO_FESTIVO_PORCENTAJE / 100
+    return Math.round(precio)
+  }
 
   // defensa extra: el calendario ya impide elegir estos días, esto es solo por las dudas
   const diaLibreBarbero =
@@ -332,6 +348,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
     // hora elegida mientras se arma la respuesta, "esHoraExtra" recalculado
     // podría dar otro resultado y mostrar el cartel equivocado
     const eraExtra = esHoraExtra
+    const eraFestivo = esDiaFestivo
     try {
       // la fidelidad se recalcula de nuevo acá, fresca, justo antes de
       // guardar: lo que se mostró antes en el resumen es solo un adelanto
@@ -348,7 +365,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
         semanas.add(semanaNueva)
         eraSextoGratis = rachaDesde(semanas, semanaNueva) % CICLO_FIDELIDAD === 0
       }
-      const precioBase = eraExtra ? precioConRecargo(servicioElegido?.precio) : (servicioElegido?.precio ?? 0)
+      const precioBase = precioConRecargos(servicioElegido?.precio, { extra: eraExtra, festivo: eraFestivo })
 
       // el chequeo real y atómico lo hace la restricción única en la base de
       // datos (ver el catch del código 23505 más abajo): acá no hace falta
@@ -523,6 +540,10 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                   incluirExtra={Boolean(extraActivo && servicioElegido?.disponible_extra)}
                   onElegir={(f) => setForm((frm) => ({ ...frm, fecha: f, hora: '' }))}
                 />
+                <p className="aviso-festivo">
+                  🎄 El {fechasFestivasLindas()} los precios suben un {RECARGO_FESTIVO_PORCENTAJE}%
+                  por las fiestas.
+                </p>
                 {!form.fecha ? (
                   <p className="paso-nota">Elegí una fecha para ver los horarios libres.</p>
                 ) : buscandoHoras ? (
@@ -558,6 +579,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                         asegurada.
                       </p>
                     )}
+                    {esDiaFestivo && (
+                      <p className="paso-nota">
+                        Esta fecha es festiva: el precio de este servicio sube un{' '}
+                        {RECARGO_FESTIVO_PORCENTAJE}%.
+                      </p>
+                    )}
                   </>
                 )}
               </div>
@@ -573,7 +600,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                       {esSextoGratis ? (
                         <span className="resumen-gratis">GRATIS 🎉</span>
                       ) : (
-                        plata(esHoraExtra ? precioConRecargo(servicioElegido?.precio) : servicioElegido?.precio)
+                        plata(
+                          precioConRecargos(servicioElegido?.precio, {
+                            extra: esHoraExtra,
+                            festivo: esDiaFestivo,
+                          }),
+                        )
                       )}
                     </strong>
                   </button>
@@ -586,6 +618,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                     <strong>
                       {form.fecha ? fechaLinda(form.fecha) : ''} · {form.hora}
                       {esHoraExtra && ' (fuera de hora)'}
+                      {esDiaFestivo && ' (fecha festiva)'}
                     </strong>
                   </button>
                 </div>
