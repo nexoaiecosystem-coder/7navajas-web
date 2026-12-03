@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NEGOCIO } from '../data/negocio'
+import { NEGOCIO, TEMA_NAVIDAD } from '../data/negocio'
 import { useCatalogo } from '../lib/catalogo'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
@@ -43,6 +43,7 @@ export default function Galeria() {
               }}
             >
               <ImgFade src={f.foto_url} alt={f.alt || ''} />
+              {TEMA_NAVIDAD && <span className="galeria-adorno" aria-hidden="true" />}
             </figure>
           ))}
         </div>

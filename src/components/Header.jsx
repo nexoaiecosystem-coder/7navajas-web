@@ -70,7 +70,16 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
       <header className="header">
         <div className="header-inner">
           <a href="#" className="logo">
-            <img src={logo} alt="Logo 7 Navajas" className="logo-img" />
+            <span className="logo-img-wrap">
+              <img src={logo} alt="Logo 7 Navajas" className="logo-img" />
+              {TEMA_NAVIDAD && (
+                <span className="logo-gorro" aria-hidden="true">
+                  <span className="logo-gorro-pompon" />
+                  <span className="logo-gorro-cono" />
+                  <span className="logo-gorro-banda" />
+                </span>
+              )}
+            </span>
             <span>
               <em>7</em> Navajas
             </span>

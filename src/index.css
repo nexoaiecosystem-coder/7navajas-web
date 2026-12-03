@@ -4274,3 +4274,104 @@ section {
   animation-delay: 1.6s;
 }
 
+/* mismo adornito en la galería, pero como elemento real: el ::before y el
+   ::after de .galeria-item ya están usados (degradé + borde al pasar el
+   mouse) */
+.galeria-adorno {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  z-index: 2;
+  animation: navidad-parpadeo 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.galeria-item:nth-of-type(3n+1) .galeria-adorno {
+  background: var(--navidad-rojo);
+  box-shadow: 0 0 6px 1px rgba(217, 58, 58, 0.85);
+}
+
+.galeria-item:nth-of-type(3n+2) .galeria-adorno {
+  background: var(--navidad-verde);
+  box-shadow: 0 0 6px 1px rgba(95, 174, 127, 0.85);
+  animation-delay: 0.8s;
+}
+
+.galeria-item:nth-of-type(3n) .galeria-adorno {
+  background: var(--navidad-blanco);
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.8);
+  animation-delay: 1.6s;
+}
+
+/* copito de nieve en vez del rombo dorado, en el medio de cada separador */
+.navidad ~ main .separador span:nth-child(4) {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  transform: none;
+  display: inline-flex;
+}
+
+.navidad ~ main .separador span:nth-child(4)::after {
+  content: '❄';
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--bronce-claro);
+  text-shadow: 0 0 6px rgba(227, 197, 126, 0.7);
+  animation: navidad-parpadeo 2.4s ease-in-out infinite;
+}
+
+/* gorrito de Papá Noel sobre el logo redondo del header */
+.logo-img-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.logo-gorro {
+  position: absolute;
+  top: -10px;
+  left: -7px;
+  width: 22px;
+  height: 22px;
+  transform: rotate(-25deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.logo-gorro-cono {
+  position: absolute;
+  bottom: 4px;
+  left: 2px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 15px solid var(--navidad-rojo);
+  border-radius: 2px 60% 0 0;
+}
+
+.logo-gorro-pompon {
+  position: absolute;
+  top: -1px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--navidad-blanco);
+}
+
+.logo-gorro-banda {
+  position: absolute;
+  bottom: 2px;
+  left: -1px;
+  width: 20px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--navidad-blanco);
+}
+
