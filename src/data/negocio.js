@@ -52,15 +52,20 @@ export function recargoFestivoDe(fechaStr) {
 
 export const esFechaFestiva = (fechaStr) => recargoFestivoDe(fechaStr) > 0
 
-// "24, 25 y 26 de diciembre" a partir de FECHAS_FESTIVAS, para avisos
+// "del 20 al 26 de diciembre" (rango contiguo) o "el 24 y 25 de diciembre"
+// (fechas sueltas), a partir de FECHAS_FESTIVAS, con la preposición incluida
 export function fechasFestivasLindas() {
   if (FECHAS_FESTIVAS.length === 0) return ''
   const fechas = FECHAS_FESTIVAS.map((f) => new Date(f + 'T12:00:00'))
   const dias = fechas.map((d) => d.getDate())
   const mes = fechas[fechas.length - 1].toLocaleDateString('es-UY', { month: 'long' })
+  const esRangoContinuo = dias.length > 2 && dias.every((d, i) => i === 0 || d === dias[i - 1] + 1)
+  if (esRangoContinuo) {
+    return `del ${dias[0]} al ${dias[dias.length - 1]} de ${mes}`
+  }
   const listaDias =
     dias.length === 1 ? `${dias[0]}` : `${dias.slice(0, -1).join(', ')} y ${dias[dias.length - 1]}`
-  return `${listaDias} de ${mes}`
+  return `el ${listaDias} de ${mes}`
 }
 
 // Fidelidad: hace falta venir semana tras semana, sin faltar ninguna, para
