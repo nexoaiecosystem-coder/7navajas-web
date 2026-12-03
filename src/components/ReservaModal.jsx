@@ -9,7 +9,7 @@ import {
   inicioSemana,
   rachaDesde,
   esFechaFestiva,
-  RECARGO_FESTIVO_PORCENTAJE,
+  recargoFestivoDe,
   fechasFestivasLindas,
 } from '../data/negocio'
 import ImgFade from './ImgFade'
@@ -276,11 +276,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
   const barberoElegido = barberos.find((b) => b.id === form.barbero)
   const datosListos = Boolean(usuario && form.nombre && form.telefono)
   const esDiaFestivo = esFechaFestiva(form.fecha)
+  const recargoFestivo = recargoFestivoDe(form.fecha)
   // los recargos se combinan si llegan a coincidir (fuera de hora + fecha festiva)
-  const precioConRecargos = (base, { extra = false, festivo = false } = {}) => {
+  const precioConRecargos = (base, { extra = false, festivoPct = 0 } = {}) => {
     let precio = base || 0
     if (extra) precio *= 1 + recargoExtra / 100
-    if (festivo) precio *= 1 + RECARGO_FESTIVO_PORCENTAJE / 100
+    if (festivoPct) precio *= 1 + festivoPct / 100
     return Math.round(precio)
   }
 
@@ -348,7 +349,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
     // hora elegida mientras se arma la respuesta, "esHoraExtra" recalculado
     // podría dar otro resultado y mostrar el cartel equivocado
     const eraExtra = esHoraExtra
-    const eraFestivo = esDiaFestivo
+    const eraRecargoFestivo = recargoFestivo
     try {
       // la fidelidad se recalcula de nuevo acá, fresca, justo antes de
       // guardar: lo que se mostró antes en el resumen es solo un adelanto
@@ -365,7 +366,10 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
         semanas.add(semanaNueva)
         eraSextoGratis = rachaDesde(semanas, semanaNueva) % CICLO_FIDELIDAD === 0
       }
-      const precioBase = precioConRecargos(servicioElegido?.precio, { extra: eraExtra, festivo: eraFestivo })
+      const precioBase = precioConRecargos(servicioElegido?.precio, {
+        extra: eraExtra,
+        festivoPct: eraRecargoFestivo,
+      })
 
       // el chequeo real y atómico lo hace la restricción única en la base de
       // datos (ver el catch del código 23505 más abajo): acá no hace falta
@@ -603,7 +607,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                         plata(
                           precioConRecargos(servicioElegido?.precio, {
                             extra: esHoraExtra,
-                            festivo: esDiaFestivo,
+                            festivoPct: recargoFestivo,
                           }),
                         )
                       )}

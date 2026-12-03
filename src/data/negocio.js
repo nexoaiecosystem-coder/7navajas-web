@@ -27,19 +27,30 @@ export const HORARIOS = [
 // cualquier día que la barbería ya trabaje
 export const SLOTS_EXTRA = 4
 
-// Fechas de fin de año con recargo (Nochebuena, Navidad y el sábado
-// siguiente).
-export const FECHAS_FESTIVAS = ['2026-12-24', '2026-12-25', '2026-12-26']
-
-// El % se calcula a partir de la referencia que dio el dueño: el corte
-// degradé (normalmente $350) pasa a valer $500 esos días. El mismo
-// porcentaje se aplica a todos los servicios, no solo al degradé.
+// Recargo escalonado de fin de año, calculado a partir de la referencia que
+// dio el dueño sobre el corte degradé (precio normal: $350):
+//   20, 21, 22 y 23/12 -> $450
+//   24, 25 y 26/12     -> $500
+// El mismo % de cada tramo se aplica a todos los servicios, no solo al
+// degradé.
 const PRECIO_REFERENCIA_NORMAL = 350
-const PRECIO_REFERENCIA_FESTIVO = 500
-export const RECARGO_FESTIVO_PORCENTAJE =
-  ((PRECIO_REFERENCIA_FESTIVO - PRECIO_REFERENCIA_NORMAL) / PRECIO_REFERENCIA_NORMAL) * 100
+const TRAMOS_FESTIVOS = [
+  { fechas: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23'], precioReferencia: 450 },
+  { fechas: ['2026-12-24', '2026-12-25', '2026-12-26'], precioReferencia: 500 },
+].map((tramo) => ({
+  ...tramo,
+  porcentaje: ((tramo.precioReferencia - PRECIO_REFERENCIA_NORMAL) / PRECIO_REFERENCIA_NORMAL) * 100,
+}))
 
-export const esFechaFestiva = (fechaStr) => FECHAS_FESTIVAS.includes(fechaStr)
+export const FECHAS_FESTIVAS = TRAMOS_FESTIVOS.flatMap((t) => t.fechas)
+
+// % de recargo para una fecha puntual (0 si no es festiva)
+export function recargoFestivoDe(fechaStr) {
+  const tramo = TRAMOS_FESTIVOS.find((t) => t.fechas.includes(fechaStr))
+  return tramo ? tramo.porcentaje : 0
+}
+
+export const esFechaFestiva = (fechaStr) => recargoFestivoDe(fechaStr) > 0
 
 // "24, 25 y 26 de diciembre" a partir de FECHAS_FESTIVAS, para avisos
 export function fechasFestivasLindas() {
