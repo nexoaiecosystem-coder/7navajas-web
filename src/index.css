@@ -966,6 +966,7 @@ section {
 }
 
 .barbero-retrato {
+  position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background: linear-gradient(150deg, #2a2a2e 0%, #17171a 70%);
@@ -974,6 +975,20 @@ section {
   justify-content: center;
   border-top-left-radius: var(--radio-m);
   border-top-right-radius: var(--radio-m);
+}
+
+/* más específico que ".barbero-retrato img" (que fuerza 100% a las fotos),
+   si no el gorro queda forzado a ocupar todo el cuadro */
+.barbero-retrato img.barbero-gorro {
+  position: absolute;
+  top: 2%;
+  left: 24%;
+  width: 22%;
+  height: auto;
+  transform: rotate(-10deg);
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
 .barbero-retrato img {

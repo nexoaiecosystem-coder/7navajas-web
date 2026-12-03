@@ -1,6 +1,8 @@
 import { useCatalogo } from '../lib/catalogo'
+import { TEMA_NAVIDAD } from '../data/negocio'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
+import gorroNavidad from '../assets/gorro-navidad.png'
 
 const iniciales = (nombre) =>
   nombre
@@ -51,6 +53,9 @@ export default function Barberos({ onReservar }) {
                   <ImgFade src={b.foto_url} alt={b.nombre} />
                 ) : (
                   <span className="barbero-retrato-iniciales">{iniciales(b.nombre)}</span>
+                )}
+                {TEMA_NAVIDAD && (
+                  <img src={gorroNavidad} alt="" className="barbero-gorro" aria-hidden="true" />
                 )}
               </div>
               <div className="barbero-cuerpo">
