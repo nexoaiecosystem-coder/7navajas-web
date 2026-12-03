@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import logo from '../assets/logo.jpg'
+import gorroNavidad from '../assets/gorro-navidad.png'
 import { TEMA_NAVIDAD, FECHAS_FESTIVAS, fechasFestivasLindas } from '../data/negocio'
 
 const CANTIDAD_LUCES = 30
@@ -73,11 +74,7 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
             <span className="logo-img-wrap">
               <img src={logo} alt="Logo 7 Navajas" className="logo-img" />
               {TEMA_NAVIDAD && (
-                <span className="logo-gorro" aria-hidden="true">
-                  <span className="logo-gorro-pompon" />
-                  <span className="logo-gorro-cono" />
-                  <span className="logo-gorro-banda" />
-                </span>
+                <img src={gorroNavidad} alt="" className="logo-gorro" aria-hidden="true" />
               )}
             </span>
             <span>
