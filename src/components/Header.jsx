@@ -103,7 +103,7 @@ export default function Header({ onReservar, onCuenta, onMisTurnos, usuario, tie
         {FECHAS_FESTIVAS.length > 0 && (
           <p className="franja-festiva">
             <span className="franja-festiva-texto">
-              🎄 Precios especiales el {fechasFestivasLindas()} por las fiestas de fin de año.
+              🎄 Precios especiales el {fechasFestivasLindas()} por las fiestas.
             </span>
           </p>
         )}

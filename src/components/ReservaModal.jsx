@@ -545,8 +545,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                   onElegir={(f) => setForm((frm) => ({ ...frm, fecha: f, hora: '' }))}
                 />
                 <p className="aviso-festivo">
-                  🎄 El {fechasFestivasLindas()} los precios son especiales por las fiestas de fin
-                  de año.
+                  🎄 El {fechasFestivasLindas()} los precios son especiales por las fiestas.
                 </p>
                 {!form.fecha ? (
                   <p className="paso-nota">Elegí una fecha para ver los horarios libres.</p>
