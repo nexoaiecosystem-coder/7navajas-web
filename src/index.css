@@ -991,6 +991,29 @@ section {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
+/* posición calibrada a mano por barbero (cada foto tiene la cabeza en un
+   lugar distinto del cuadrado) */
+.barbero-card[data-barbero='mathias-alegre'] .barbero-gorro {
+  top: -2%;
+  left: 32%;
+  width: 26%;
+  transform: rotate(-8deg);
+}
+
+.barbero-card[data-barbero='juanca'] .barbero-gorro {
+  top: -5%;
+  left: 31%;
+  width: 26%;
+  transform: rotate(-8deg);
+}
+
+.barbero-card[data-barbero='mathias-fonseca'] .barbero-gorro {
+  top: -3%;
+  left: 33%;
+  width: 26%;
+  transform: rotate(-8deg);
+}
+
 .barbero-retrato img {
   width: 100%;
   height: 100%;

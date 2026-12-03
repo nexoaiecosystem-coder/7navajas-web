@@ -2,7 +2,7 @@ import { useCatalogo } from '../lib/catalogo'
 import { TEMA_NAVIDAD } from '../data/negocio'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
-import gorroNavidad from '../assets/gorro-navidad.png'
+import gorroNavidad from '../assets/gorro-navidad-barbero.png'
 
 const iniciales = (nombre) =>
   nombre
@@ -38,6 +38,7 @@ export default function Barberos({ onReservar }) {
             <article
               className="barbero-card"
               key={b.id}
+              data-barbero={b.id}
               role="button"
               tabIndex={0}
               onClick={() => reservar(b.id)}
