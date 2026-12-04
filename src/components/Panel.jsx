@@ -194,7 +194,8 @@ function Delta({ valor }) {
 }
 
 export default function Panel({ usuario, onCuenta }) {
-  const { servicios, barberos, galeria, recargoExtra, extraActivo, recargar } = useCatalogo()
+  const { servicios, barberos, galeria, recargoExtra, extraActivo, limiteTurnosDiaTelefono, recargar } =
+    useCatalogo()
   const nombreServicio = (id) => servicios.find((s) => s.id === id)?.nombre || id
   const nombreBarbero = (id) => {
     const b = barberos.find((x) => x.id === id)
@@ -928,6 +929,81 @@ export default function Panel({ usuario, onCuenta }) {
     if (!err) setRefresco((r) => r + 1)
   }
 
+  /* ---------- bloqueo de teléfonos y límite de reservas (solo dueño) ---------- */
+
+  const [telefonosBloqueados, setTelefonosBloqueados] = useState([])
+  const [nuevoBloqueo, setNuevoBloqueo] = useState({ telefono: '', motivo: '' })
+  const [msgSeguridad, setMsgSeguridad] = useState(null)
+  const [limiteInput, setLimiteInput] = useState(limiteTurnosDiaTelefono)
+
+  useEffect(() => {
+    setLimiteInput(limiteTurnosDiaTelefono)
+  }, [limiteTurnosDiaTelefono])
+
+  useEffect(() => {
+    if (acceso.estado !== 'ok' || !esAdmin) return
+    let vigente = true
+    supabase
+      .from('telefonos_bloqueados')
+      .select('*')
+      .order('creado_en', { ascending: false })
+      .then(({ data }) => {
+        if (vigente) setTelefonosBloqueados(data || [])
+      })
+    return () => {
+      vigente = false
+    }
+  }, [acceso.estado, esAdmin, refresco])
+
+  async function agregarBloqueo(e) {
+    e.preventDefault()
+    const telefono = nuevoBloqueo.telefono.replace(/\D/g, '')
+    if (!telefono) return
+    setMsgSeguridad(null)
+    const { error: err } = await supabase
+      .from('telefonos_bloqueados')
+      .upsert({ telefono, motivo: nuevoBloqueo.motivo.trim() || null })
+    if (err) {
+      setMsgSeguridad({ tipo: 'error', texto: 'No se pudo bloquear el número.' })
+      return
+    }
+    setNuevoBloqueo({ telefono: '', motivo: '' })
+    setMsgSeguridad({ tipo: 'ok', texto: 'Número bloqueado ✓' })
+    setRefresco((r) => r + 1)
+  }
+
+  async function quitarBloqueo(fila) {
+    const seguro = window.confirm(`¿Desbloquear el número ${fila.telefono}?`)
+    if (!seguro) return
+    setMsgSeguridad(null)
+    const { error: err } = await supabase
+      .from('telefonos_bloqueados')
+      .delete()
+      .eq('telefono', fila.telefono)
+    setMsgSeguridad(
+      err
+        ? { tipo: 'error', texto: 'No se pudo desbloquear el número.' }
+        : { tipo: 'ok', texto: 'Número desbloqueado ✓' },
+    )
+    if (!err) setRefresco((r) => r + 1)
+  }
+
+  async function guardarLimite(e) {
+    e.preventDefault()
+    setMsgSeguridad(null)
+    const valor = Math.max(1, Number(limiteInput) || 1)
+    const { error: err } = await supabase
+      .from('configuracion_negocio')
+      .update({ limite_turnos_dia_telefono: valor })
+      .eq('id', 1)
+    setMsgSeguridad(
+      err
+        ? { tipo: 'error', texto: 'No se pudo guardar el límite.' }
+        : { tipo: 'ok', texto: 'Límite actualizado ✓' },
+    )
+    if (!err) recargar()
+  }
+
   /* ---------- pantallas de acceso ---------- */
 
   if (acceso.estado === 'sin-sesion') {
@@ -1134,6 +1210,11 @@ export default function Panel({ usuario, onCuenta }) {
           {esAdmin && (
             <button className={vista === 'accesos' ? 'activo' : ''} onClick={() => setVista('accesos')}>
               Accesos
+            </button>
+          )}
+          {esAdmin && (
+            <button className={vista === 'seguridad' ? 'activo' : ''} onClick={() => setVista('seguridad')}>
+              Seguridad
             </button>
           )}
         </div>
@@ -1999,6 +2080,87 @@ export default function Panel({ usuario, onCuenta }) {
                 </p>
               </div>
             )}
+          </section>
+        )}
+
+        {/* ---------- Bloqueo de teléfonos y límite de reservas (solo dueño) ---------- */}
+        {esAdmin && vista === 'seguridad' && (
+          <section className="panel-seccion">
+            <div className="panel-seccion-head">
+              <h2 className="panel-sub">Teléfonos bloqueados</h2>
+              <span className="panel-seccion-nota">no pueden reservar ni crear membresías</span>
+            </div>
+
+            {msgSeguridad && <p className={`reserva-msg ${msgSeguridad.tipo}`}>{msgSeguridad.texto}</p>}
+
+            {telefonosBloqueados.length === 0 ? (
+              <p className="panel-vacio">No hay números bloqueados.</p>
+            ) : (
+              <div className="editor-lista">
+                {telefonosBloqueados.map((t) => (
+                  <div className="acceso-fila" key={t.telefono}>
+                    <div className="acceso-datos">
+                      <strong>{t.telefono}</strong>
+                      <span>{t.motivo || 'Sin motivo anotado'}</span>
+                    </div>
+                    <button className="editor-eliminar" onClick={() => quitarBloqueo(t)}>
+                      Desbloquear
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form className="editor-nuevo acceso-nuevo" onSubmit={agregarBloqueo}>
+              <input
+                type="tel"
+                placeholder="Teléfono a bloquear"
+                value={nuevoBloqueo.telefono}
+                onChange={(e) => setNuevoBloqueo((f) => ({ ...f, telefono: e.target.value }))}
+              />
+              <input
+                type="text"
+                placeholder="Motivo (opcional)"
+                value={nuevoBloqueo.motivo}
+                onChange={(e) => setNuevoBloqueo((f) => ({ ...f, motivo: e.target.value }))}
+              />
+              <button type="submit" className="editor-agregar">
+                + Bloquear
+              </button>
+            </form>
+
+            <p className="editor-nota">
+              Escribí el número tal cual lo escriben tus clientes al reservar (con o sin el 0 y
+              los espacios no importan). Una vez bloqueado, ese número no puede reservar ni crear
+              una membresía nueva: le va a aparecer un aviso pidiéndole que se comunique con la
+              barbería. No afecta los turnos que ya tenía reservados antes de bloquearlo; esos los
+              podés borrar vos desde la agenda si hace falta.
+            </p>
+
+            <div className="panel-seccion-head" style={{ marginTop: '1.6rem' }}>
+              <h2 className="panel-sub">Límite de turnos por teléfono</h2>
+            </div>
+            <form className="reserva-form" onSubmit={guardarLimite}>
+              <div className="campo">
+                <label htmlFor="limite-turnos">Turnos nuevos que admite un mismo número en 24hs</label>
+                <input
+                  id="limite-turnos"
+                  type="number"
+                  min="1"
+                  value={limiteInput}
+                  onChange={(e) => setLimiteInput(e.target.value)}
+                />
+              </div>
+              <button type="submit" className="btn btn-primary">
+                Guardar límite
+              </button>
+            </form>
+            <p className="editor-nota">
+              Si alguien intenta crear más turnos que este número en un día con el mismo
+              teléfono, se le rechaza automáticamente (para frenar reservas fantasma en cadena).
+              Dejalo alto si tus clientes suelen reservar varios turnos de una sola vez para su
+              grupo de amigos.
+            </p>
           </section>
         )}
 

@@ -162,9 +162,14 @@ export default function MembresiaModal({ abierto, usuario, onCerrar }) {
       setEstado({ tipo: 'ok', texto: '' })
     } catch (err) {
       console.error(err)
+      // P0001 = rechazado a propósito por la base (teléfono bloqueado): el
+      // mensaje ya viene listo para mostrar
       setEstado({
         tipo: 'error',
-        texto: 'Hubo un problema al activar la membresía. Intentá de nuevo en un rato.',
+        texto:
+          err.code === 'P0001'
+            ? err.message
+            : 'Hubo un problema al activar la membresía. Intentá de nuevo en un rato.',
       })
     } finally {
       setEnviando(false)

@@ -398,6 +398,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
           setForm((f) => ({ ...f, hora: '' }))
           return
         }
+        // P0001 = rechazado a propósito por la base (teléfono bloqueado o
+        // límite diario de turnos nuevos): el mensaje ya viene listo para mostrar
+        if (errorInsert.code === 'P0001') {
+          setEstado({ tipo: 'error', texto: errorInsert.message })
+          return
+        }
         throw errorInsert
       }
       const [anio, mes, dia] = form.fecha.split('-')
