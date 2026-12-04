@@ -981,36 +981,36 @@ section {
    si no el gorro queda forzado a ocupar todo el cuadro */
 .barbero-retrato img.barbero-gorro {
   position: absolute;
-  top: -10%;
-  left: 43%;
-  width: 26%;
+  top: -2%;
+  left: 32%;
+  width: 30%;
   height: auto;
-  transform: rotate(-10deg);
+  transform: rotate(-8deg);
   transform-origin: 24% 66%;
   z-index: 3;
   pointer-events: none;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
-/* posición calibrada a mano por barbero: el punto de origen (24% 66%,
-   donde el gorro apoya sobre la cabeza) queda fijo al rotar, así cada uno
-   puede tener su propia inclinación sin que el gorro se corra de la cabeza */
+/* posición calibrada a mano por barbero: el punto de origen (24% 66%, donde
+   el gorro apoya sobre la sien) queda fijo al rotar, así el gorro cruza la
+   frente y el pompón cuelga al costado de la cara, no encima */
 .barbero-card[data-barbero='mathias-alegre'] .barbero-gorro {
-  top: -10.2%;
-  left: 43%;
-  transform: rotate(-10deg);
+  top: -2.2%;
+  left: 32.3%;
+  transform: rotate(-6deg);
 }
 
 .barbero-card[data-barbero='juanca'] .barbero-gorro {
-  top: -15.2%;
-  left: 43%;
-  transform: rotate(-16deg);
+  top: -7.5%;
+  left: 30%;
+  transform: rotate(-12deg);
 }
 
 .barbero-card[data-barbero='mathias-fonseca'] .barbero-gorro {
-  top: -7.1%;
-  left: 43%;
-  transform: rotate(-6deg);
+  top: 0.8%;
+  left: 32.7%;
+  transform: rotate(-9deg);
 }
 
 .barbero-retrato img {
