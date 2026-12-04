@@ -2,7 +2,7 @@ import { useCatalogo } from '../lib/catalogo'
 import { TEMA_NAVIDAD } from '../data/negocio'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
-import gorroNavidad from '../assets/gorro-navidad-barbero.png'
+import gorroNavidad from '../assets/gorro-navidad.png'
 
 const iniciales = (nombre) =>
   nombre
