@@ -54,39 +54,105 @@ export default function Barberos({ onReservar }) {
     setAjustes((prev) => ({ ...prev, [id]: { ...valoresDe(id), ...prev[id], ...cambios } }))
   }
 
+  // pointerId -> {x,y}: con un dedo se mueve el gorro, con dos se agranda/
+  // achica (distancia entre dedos) y se rota (ángulo entre dedos), como en
+  // cualquier app de fotos
+  const pointersRef = useRef(new Map())
+  const gestoRef = dragRef
+
+  const distanciaYAngulo = (p1, p2) => {
+    const dx = p2.x - p1.x
+    const dy = p2.y - p1.y
+    return { dist: Math.hypot(dx, dy), angulo: (Math.atan2(dy, dx) * 180) / Math.PI }
+  }
+
   const onPointerDownGorro = (e, id) => {
     if (!calibrando) return
     e.preventDefault()
     e.stopPropagation()
-    const retrato = e.currentTarget.closest('.barbero-retrato')
-    const rect = retrato.getBoundingClientRect()
-    dragRef.current = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      startTop: valoresDe(id).top,
-      startLeft: valoresDe(id).left,
-      size: rect.width,
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    } catch {
+      /* algunos navegadores no permiten capturar un segundo puntero en el mismo elemento */
+    }
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+    if (pointersRef.current.size === 1) {
+      const retrato = e.currentTarget.closest('.barbero-retrato')
+      const size = retrato.getBoundingClientRect().width
+      gestoRef.current = {
+        id,
+        modo: 'mover',
+        size,
+        startX: e.clientX,
+        startY: e.clientY,
+        startTop: valoresDe(id).top,
+        startLeft: valoresDe(id).left,
+      }
+    } else if (pointersRef.current.size === 2) {
+      const [p1, p2] = Array.from(pointersRef.current.values())
+      const { dist, angulo } = distanciaYAngulo(p1, p2)
+      gestoRef.current = {
+        id,
+        modo: 'pellizco',
+        size: gestoRef.current?.size,
+        startDist: dist,
+        startAngulo: angulo,
+        startWidth: valoresDe(id).width,
+        startRotate: valoresDe(id).rotate,
+      }
     }
     window.addEventListener('pointermove', onPointerMoveGorro)
     window.addEventListener('pointerup', onPointerUpGorro)
+    window.addEventListener('pointercancel', onPointerUpGorro)
   }
 
   const onPointerMoveGorro = (e) => {
-    const d = dragRef.current
-    if (!d) return
-    const deltaLeft = ((e.clientX - d.startX) / d.size) * 100
-    const deltaTop = ((e.clientY - d.startY) / d.size) * 100
-    actualizar(d.id, {
-      left: Math.round((d.startLeft + deltaLeft) * 10) / 10,
-      top: Math.round((d.startTop + deltaTop) * 10) / 10,
-    })
+    if (!pointersRef.current.has(e.pointerId)) return
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const g = gestoRef.current
+    if (!g) return
+
+    if (g.modo === 'mover' && pointersRef.current.size === 1) {
+      const p = pointersRef.current.get(e.pointerId)
+      const deltaLeft = ((p.x - g.startX) / g.size) * 100
+      const deltaTop = ((p.y - g.startY) / g.size) * 100
+      actualizar(g.id, {
+        left: Math.round((g.startLeft + deltaLeft) * 10) / 10,
+        top: Math.round((g.startTop + deltaTop) * 10) / 10,
+      })
+    } else if (g.modo === 'pellizco' && pointersRef.current.size === 2) {
+      const [p1, p2] = Array.from(pointersRef.current.values())
+      const { dist, angulo } = distanciaYAngulo(p1, p2)
+      const escala = dist / g.startDist
+      const nuevoAncho = Math.min(70, Math.max(8, Math.round(g.startWidth * escala * 10) / 10))
+      const nuevaRotacion = Math.round(g.startRotate + (angulo - g.startAngulo))
+      actualizar(g.id, { width: nuevoAncho, rotate: nuevaRotacion })
+    }
   }
 
-  const onPointerUpGorro = () => {
-    dragRef.current = null
-    window.removeEventListener('pointermove', onPointerMoveGorro)
-    window.removeEventListener('pointerup', onPointerUpGorro)
+  const onPointerUpGorro = (e) => {
+    pointersRef.current.delete(e.pointerId)
+    if (pointersRef.current.size === 0) {
+      gestoRef.current = null
+      window.removeEventListener('pointermove', onPointerMoveGorro)
+      window.removeEventListener('pointerup', onPointerUpGorro)
+      window.removeEventListener('pointercancel', onPointerUpGorro)
+    } else if (pointersRef.current.size === 1 && gestoRef.current) {
+      // queda un solo dedo: retoma el modo "mover" desde ahí, sin saltos
+      const id = gestoRef.current.id
+      const size = gestoRef.current.size
+      const [p] = Array.from(pointersRef.current.values())
+      gestoRef.current = {
+        id,
+        modo: 'mover',
+        size,
+        startX: p.x,
+        startY: p.y,
+        startTop: valoresDe(id).top,
+        startLeft: valoresDe(id).left,
+      }
+    }
   }
 
   const cssDe = (id) => {
@@ -112,8 +178,10 @@ export default function Barberos({ onReservar }) {
         </Reveal>
         {calibrando && (
           <p style={{ color: '#c9a24a', fontSize: '0.85rem', marginBottom: '0.8rem' }}>
-            Modo calibración de gorro: arrastrá el gorro sobre la foto para moverlo. Usá los
-            botones para el tamaño y la rotación. "Copiar CSS" te da el bloque final.
+            Modo calibración de gorro: con un dedo arrastrás el gorro para moverlo. Con dos
+            dedos sobre el gorro lo agrandás/achicás (separando o juntando) y lo rotás (girando),
+            como en una foto. También hay botones abajo para ajustar fino. "Copiar CSS" te da el
+            bloque final de cada barbero.
           </p>
         )}
         <div className="barberos-grid">
