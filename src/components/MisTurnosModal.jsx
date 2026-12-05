@@ -70,16 +70,20 @@ export default function MisTurnosModal({ abierto, usuario, turnos, onReservar, o
   if (!abierto) return null
 
   async function cancelar(t) {
-    const seguro = window.confirm(
-      `¿Cancelar tu turno del ${fechaLinda(t.fecha)} a las ${t.hora.slice(0, 5)}?`,
+    const codigo = window.prompt(
+      `Para cancelar el turno del ${fechaLinda(t.fecha)} a las ${t.hora.slice(0, 5)}, ingresá el código de 4 dígitos que te dimos al reservarlo:`,
     )
-    if (!seguro) return
+    if (!codigo) return
     const { data: cancelado, error } = await supabase.rpc('turnos_cancelar', {
       p_id: t.id,
       p_telefono: telefono,
+      p_codigo: codigo.trim(),
     })
     if (error || !cancelado) {
-      setMsg({ tipo: 'error', texto: 'No se pudo cancelar el turno. Probá de nuevo.' })
+      setMsg({
+        tipo: 'error',
+        texto: 'No se pudo cancelar: revisá el código. Si no lo tenés, escribinos por Instagram.',
+      })
       return
     }
     setMsg({ tipo: 'ok', texto: 'Turno cancelado. ¡Gracias por avisar!' })

@@ -373,18 +373,20 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
 
       // el chequeo real y atómico lo hace la restricción única en la base de
       // datos (ver el catch del código 23505 más abajo): acá no hace falta
-      // consultar antes, total la base rechaza el insert si ya está ocupado
-      const { error: errorInsert } = await supabase.from('turnos').insert({
-        cliente_nombre: form.nombre,
-        cliente_telefono: telefonoDigitos,
-        barbero: form.barbero,
-        servicio: form.servicio,
-        precio: eraSextoGratis ? 0 : precioBase,
-        fecha: form.fecha,
-        hora: form.hora,
-        ...(eraExtra
-          ? { es_extra: true, estado: 'solicitud_pendiente', vence_at: venceDe(form.fecha) }
-          : {}),
+      // consultar antes, total la base rechaza el insert si ya está ocupado.
+      // Se crea con una función (no insert directo) porque necesitamos que
+      // nos devuelva el código de cancelación recién generado, y el público
+      // no tiene permiso de lectura sobre la tabla turnos.
+      const { data: codigoCreado, error: errorInsert } = await supabase.rpc('turnos_crear', {
+        p_cliente_nombre: form.nombre,
+        p_cliente_telefono: telefonoDigitos,
+        p_barbero: form.barbero,
+        p_servicio: form.servicio,
+        p_precio: eraSextoGratis ? 0 : precioBase,
+        p_fecha: form.fecha,
+        p_hora: form.hora,
+        p_es_extra: eraExtra,
+        p_vence_at: eraExtra ? venceDe(form.fecha) : null,
       })
       if (errorInsert) {
         // 23505 = esa hora ya quedó ocupada justo ahora (lo bloqueó la base de datos)
@@ -412,6 +414,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
         tipo: 'ok',
         esExtra: eraExtra,
         esGratis: eraSextoGratis,
+        codigo: codigoCreado,
         texto: eraExtra
           ? `${dia}/${mes}/${anio} a las ${form.hora}.`
           : `${dia}/${mes}/${anio} a las ${form.hora} con ${nombreB}.`,
@@ -457,6 +460,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                 ? 'Ese horario es fuera de hora, así que todavía no está confirmado: tiene que aceptarlo el barbero. Fijate si lo confirmó buscando tu turno con tu teléfono en "Cancelar un turno", al pie de la página.'
                 : 'Si no podés venir, cancelalo desde "Cancelar un turno" al pie de la página, con tu número de teléfono.'}
             </p>
+            {estado.codigo && (
+              <p className="exito-codigo">
+                Guardá este código: <strong>{estado.codigo}</strong>. Te lo va a pedir junto con
+                tu teléfono si después querés cancelar este turno.
+              </p>
+            )}
             {estado.esGratis && (
               <p className="exito-gratis">🎉 ¡Completaste tu fidelidad! Este corte te sale gratis.</p>
             )}

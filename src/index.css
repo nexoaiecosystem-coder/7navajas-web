@@ -2747,6 +2747,21 @@ section {
   margin-bottom: 0.75rem;
 }
 
+.exito-codigo {
+  font-size: 0.92rem;
+  color: var(--hueso-tenue);
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed rgba(201, 162, 74, 0.5);
+  border-radius: var(--radio-s);
+}
+
+.exito-codigo strong {
+  color: var(--bronce-claro);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+}
+
 /* ---------- Fidelidad: corte gratis ---------- */
 .resumen-gratis {
   color: var(--bronce-claro);
