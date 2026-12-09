@@ -2762,6 +2762,14 @@ section {
   letter-spacing: 0.08em;
 }
 
+.exito-recordatorio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
 /* ---------- Fidelidad: corte gratis ---------- */
 .resumen-gratis {
   color: var(--bronce-claro);

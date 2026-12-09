@@ -13,6 +13,7 @@ import {
   fechasFestivasLindas,
 } from '../data/negocio'
 import ImgFade from './ImgFade'
+import { pushDisponible, activarRecordatorioTurno } from '../lib/push'
 
 // fecha local (no UTC, que cambia de día a las 21:00 de Uruguay)
 const hoy = () => {
@@ -200,6 +201,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
   const [enviando, setEnviando] = useState(false)
   const [horasOcupadas, setHorasOcupadas] = useState([])
   const [buscandoHoras, setBuscandoHoras] = useState(false)
+  const [recordatorio, setRecordatorio] = useState({ estado: 'inicial' }) // inicial | activando | activado | error
 
   useEffect(() => {
     if (!abierto) return
@@ -210,6 +212,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
       ...(preseleccion || {}),
     })
     setEstado({ tipo: null, texto: '' })
+    setRecordatorio({ estado: 'inicial' })
     setPaso(preseleccion?.servicio ? 'barbero' : 'servicio')
     document.body.style.overflow = 'hidden'
     const onKey = (e) => {
@@ -377,7 +380,7 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
       // Se crea con una función (no insert directo) porque necesitamos que
       // nos devuelva el código de cancelación recién generado, y el público
       // no tiene permiso de lectura sobre la tabla turnos.
-      const { data: codigoCreado, error: errorInsert } = await supabase.rpc('turnos_crear', {
+      const { data: filaCreada, error: errorInsert } = await supabase.rpc('turnos_crear', {
         p_cliente_nombre: form.nombre,
         p_cliente_telefono: telefonoDigitos,
         p_barbero: form.barbero,
@@ -410,11 +413,13 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
       }
       const [anio, mes, dia] = form.fecha.split('-')
       const nombreB = barberoElegido ? barberoElegido.apodo || barberoElegido.nombre : 'el barbero elegido'
+      const fila = filaCreada?.[0]
       setEstado({
         tipo: 'ok',
         esExtra: eraExtra,
         esGratis: eraSextoGratis,
-        codigo: codigoCreado,
+        codigo: fila?.codigo,
+        turnoId: fila?.id,
         texto: eraExtra
           ? `${dia}/${mes}/${anio} a las ${form.hora}.`
           : `${dia}/${mes}/${anio} a las ${form.hora} con ${nombreB}.`,
@@ -427,6 +432,18 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
       })
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function activarRecordatorio() {
+    if (!estado.turnoId) return
+    setRecordatorio({ estado: 'activando' })
+    try {
+      await activarRecordatorioTurno(estado.turnoId)
+      setRecordatorio({ estado: 'activado' })
+    } catch (err) {
+      console.error(err)
+      setRecordatorio({ estado: 'error' })
     }
   }
 
@@ -468,6 +485,29 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
             )}
             {estado.esGratis && (
               <p className="exito-gratis">🎉 ¡Completaste tu fidelidad! Este corte te sale gratis.</p>
+            )}
+            {pushDisponible() && estado.turnoId && (
+              <div className="exito-recordatorio">
+                {recordatorio.estado === 'activado' ? (
+                  <p className="reserva-msg ok">Listo, te avisamos unas horas antes ✓</p>
+                ) : recordatorio.estado === 'error' ? (
+                  <p className="reserva-msg error">
+                    No se pudo activar el recordatorio. Podés probar de nuevo.
+                  </p>
+                ) : null}
+                {recordatorio.estado !== 'activado' && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-small"
+                    disabled={recordatorio.estado === 'activando'}
+                    onClick={activarRecordatorio}
+                  >
+                    {recordatorio.estado === 'activando'
+                      ? 'Activando…'
+                      : '🔔 Avisame unas horas antes'}
+                  </button>
+                )}
+              </div>
             )}
             <button className="btn btn-primary" onClick={onCerrar}>
               Listo

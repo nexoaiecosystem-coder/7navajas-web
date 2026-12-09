@@ -1,7 +1,11 @@
 import { supabase } from './supabase'
 
+// par de claves VAPID regenerado (el anterior nunca tuvo su mitad privada
+// cargada como secreto de las Edge Functions, así que el push nunca había
+// funcionado); esta clave pública tiene que coincidir con VAPID_PRIVATE_KEY
+// configurada del lado del servidor
 export const VAPID_PUBLIC_KEY =
-  'BJhl7t_Ny1aA2KGI38O91fNkJ7FfJ__YxRWRcpPoaXl1DGKfWY_FyojgCfI9GI3PHp7EJzqJZWrUI-7Z5MtN3g0'
+  'BAAq0SrV7lDHrjnqosfQzDNHZCig0i3rJ0L6F2ICrpmyO9tlG9luEimu8v3IbnTB8KZqjK4y6jiA2BjKzRfT_To'
 
 export const pushDisponible = () =>
   'serviceWorker' in navigator && 'PushManager' in window
@@ -21,10 +25,13 @@ export async function suscripcionActual() {
 
 // Pide permiso, se suscribe y guarda la suscripción vinculada a ese email
 export async function activarPush(email) {
-  const registro = await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.register('/sw.js')
   const permiso = await Notification.requestPermission()
   if (permiso !== 'granted') throw new Error('Permiso de notificaciones denegado.')
 
+  // esperar a que el service worker esté activo: si se acaba de registrar
+  // (primera vez), suscribirse antes de tiempo falla con "no active Service Worker"
+  const registro = await navigator.serviceWorker.ready
   let sub = await registro.pushManager.getSubscription()
   if (!sub) {
     sub = await registro.pushManager.subscribe({
@@ -52,4 +59,37 @@ export async function desactivarPush() {
   if (!sub) return
   await supabase.from('push_subscripciones').delete().eq('endpoint', sub.endpoint)
   await sub.unsubscribe()
+}
+
+// Recordatorio de un turno puntual: no hace falta cuenta, la suscripción
+// queda ligada al turno (no a un email). Un cron en la base le avisa al
+// cliente unas horas antes, con una notificación push.
+export async function activarRecordatorioTurno(turnoId) {
+  await navigator.serviceWorker.register('/sw.js')
+  const permiso = await Notification.requestPermission()
+  if (permiso !== 'granted') throw new Error('Permiso de notificaciones denegado.')
+
+  // esperar a que el service worker esté activo: si se acaba de registrar
+  // (primera vez, justo después de reservar), suscribirse antes de tiempo
+  // falla con "no active Service Worker"
+  const registro = await navigator.serviceWorker.ready
+  let sub = await registro.pushManager.getSubscription()
+  if (!sub) {
+    sub = await registro.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    })
+  }
+
+  const json = sub.toJSON()
+  const { error } = await supabase.from('turno_push_subscripciones').upsert(
+    {
+      turno_id: turnoId,
+      endpoint: json.endpoint,
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
+    },
+    { onConflict: 'endpoint' },
+  )
+  if (error) throw error
 }
