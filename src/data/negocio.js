@@ -1,5 +1,5 @@
 // Temática de fin de año
-export const TEMA_NAVIDAD = false
+export const TEMA_NAVIDAD = true
 
 export const NEGOCIO = {
   nombre: '7 Navajas Barber',
