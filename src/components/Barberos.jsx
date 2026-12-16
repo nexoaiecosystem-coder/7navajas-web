@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useCatalogo } from '../lib/catalogo'
 import { TEMA_NAVIDAD } from '../data/negocio'
+import { whatsappUrl, telefonoLindo } from '../lib/whatsapp'
 import Reveal from './Reveal'
 import ImgFade from './ImgFade'
 import gorroNavidad from '../assets/gorro-navidad.png'
@@ -11,17 +12,6 @@ const iniciales = (nombre) =>
     .map((p) => p[0])
     .join('')
     .toUpperCase()
-
-// teléfonos guardados en formato local (ej. "099123456"): para WhatsApp hay
-// que sacar el 0 inicial y anteponer el código de país de Uruguay
-function whatsappUrl(telefono) {
-  const digitos = (telefono || '').replace(/\D/g, '')
-  const sinCero = digitos.startsWith('0') ? digitos.slice(1) : digitos
-  const conPais = sinCero.startsWith('598') ? sinCero : `598${sinCero}`
-  return `https://wa.me/${conPais}`
-}
-
-const telefonoLindo = (t) => (t || '').replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3')
 
 // valores actuales en index.css (.barbero-card[data-barbero='...'] .barbero-gorro):
 // punto de partida del modo calibración, para que arranque donde ya está en vivo
@@ -42,7 +32,14 @@ function useCalibrarGorro() {
 
 export default function Barberos({ onReservar }) {
   const { barberos } = useCatalogo()
-  const reservar = (id) => onReservar({ barbero: id })
+  const reservar = (id) => {
+    const b = barberos.find((x) => x.id === id)
+    if (b?.reserva_whatsapp && b.whatsapp) {
+      window.open(whatsappUrl(b.whatsapp), '_blank', 'noopener')
+      return
+    }
+    onReservar({ barbero: id })
+  }
   const calibrando = useCalibrarGorro()
   const [ajustes, setAjustes] = useState({})
   const dragRef = useRef(null)
@@ -252,7 +249,9 @@ export default function Barberos({ onReservar }) {
                       {telefonoLindo(b.whatsapp)}
                     </a>
                   )}
-                  <span className="card-reservar">Reservar turno →</span>
+                  <span className="card-reservar">
+                    {b.reserva_whatsapp ? 'Coordinar por WhatsApp →' : 'Reservar turno →'}
+                  </span>
                 </div>
                 {calibrando && (
                   <div

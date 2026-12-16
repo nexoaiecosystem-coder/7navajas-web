@@ -234,6 +234,14 @@ export default function Panel({ usuario, onCuenta }) {
   const [solicitudesExtra, setSolicitudesExtra] = useState([])
   const [membresiasActivas, setMembresiasActivas] = useState([])
   const [conflictosMembresia, setConflictosMembresia] = useState([])
+  const [turnoManualAbierto, setTurnoManualAbierto] = useState(false)
+  const [turnoManual, setTurnoManual] = useState({
+    cliente_nombre: '',
+    cliente_telefono: '',
+    servicio: '',
+    hora: '',
+    precio: '',
+  })
 
   // el nombre de bienvenida se agranda o achica para ocupar siempre todo el renglón
   const nombreRef = useRef(null)
@@ -537,6 +545,40 @@ export default function Panel({ usuario, onCuenta }) {
       setError('No se pudo guardar. Probá de nuevo.')
       return
     }
+    setRefresco((r) => r + 1)
+  }
+
+  async function agregarTurnoManual(e) {
+    e.preventDefault()
+    setError('')
+    if (
+      filtro === 'todos' ||
+      !turnoManual.cliente_nombre ||
+      !turnoManual.cliente_telefono ||
+      !turnoManual.servicio ||
+      !turnoManual.hora
+    ) {
+      setError('Completá nombre, WhatsApp, servicio y hora para agregar el turno.')
+      return
+    }
+    const servicioElegido = servicios.find((s) => s.id === turnoManual.servicio)
+    const { error: err } = await supabase.from('turnos').insert({
+      barbero: filtro,
+      servicio: turnoManual.servicio,
+      precio: Number(turnoManual.precio) || servicioElegido?.precio || 0,
+      fecha,
+      hora: turnoManual.hora,
+      cliente_nombre: turnoManual.cliente_nombre,
+      cliente_telefono: turnoManual.cliente_telefono.replace(/\D/g, ''),
+    })
+    if (err) {
+      setError(
+        err.code === '23505' ? 'Ese horario ya está ocupado.' : 'No se pudo guardar el turno.',
+      )
+      return
+    }
+    setTurnoManual({ cliente_nombre: '', cliente_telefono: '', servicio: '', hora: '', precio: '' })
+    setTurnoManualAbierto(false)
     setRefresco((r) => r + 1)
   }
 
@@ -876,7 +918,7 @@ export default function Panel({ usuario, onCuenta }) {
   }
 
   async function guardarBarbero(b) {
-    await guardarFila('barberos', b, ['nombre', 'apodo', 'whatsapp'])
+    await guardarFila('barberos', b, ['nombre', 'apodo', 'whatsapp', 'reserva_whatsapp'])
     await sincronizarAccesoBarbero(b)
   }
 
@@ -1309,6 +1351,77 @@ export default function Panel({ usuario, onCuenta }) {
                 )
               })}
             </ul>
+          )}
+
+          {filtro !== 'todos' && (
+            <div className="panel-turno-manual">
+              {turnoManualAbierto ? (
+                <form className="editor-nuevo" onSubmit={agregarTurnoManual}>
+                  <input
+                    placeholder="Nombre del cliente"
+                    value={turnoManual.cliente_nombre}
+                    onChange={(e) =>
+                      setTurnoManual((f) => ({ ...f, cliente_nombre: e.target.value }))
+                    }
+                  />
+                  <input
+                    type="tel"
+                    placeholder="WhatsApp del cliente"
+                    value={turnoManual.cliente_telefono}
+                    onChange={(e) =>
+                      setTurnoManual((f) => ({ ...f, cliente_telefono: e.target.value }))
+                    }
+                  />
+                  <select
+                    value={turnoManual.servicio}
+                    onChange={(e) => {
+                      const s = servicios.find((x) => x.id === e.target.value)
+                      setTurnoManual((f) => ({
+                        ...f,
+                        servicio: e.target.value,
+                        precio: s ? String(s.precio) : f.precio,
+                      }))
+                    }}
+                  >
+                    <option value="">Servicio…</option>
+                    {servicios.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="time"
+                    value={turnoManual.hora}
+                    onChange={(e) => setTurnoManual((f) => ({ ...f, hora: e.target.value }))}
+                  />
+                  <input
+                    type="number"
+                    className="editor-precio"
+                    placeholder="Precio"
+                    value={turnoManual.precio}
+                    onChange={(e) => setTurnoManual((f) => ({ ...f, precio: e.target.value }))}
+                  />
+                  <button type="submit" className="editor-agregar">
+                    Agregar turno
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-small"
+                    onClick={() => setTurnoManualAbierto(false)}
+                  >
+                    Cancelar
+                  </button>
+                </form>
+              ) : (
+                <button
+                  className="btn btn-outline btn-small"
+                  onClick={() => setTurnoManualAbierto(true)}
+                >
+                  + Agregar turno a mano
+                </button>
+              )}
+            </div>
           )}
         </section>
         )}
@@ -1973,6 +2086,14 @@ export default function Panel({ usuario, onCuenta }) {
                             aria-label="WhatsApp del barbero"
                           />
                         </div>
+                        <label className="editor-checkbox">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(valorDe(b, 'reserva_whatsapp'))}
+                            onChange={(e) => editar(b.id, 'reserva_whatsapp', e.target.checked)}
+                          />
+                          Arma su agenda por WhatsApp (no se reserva en la web con él)
+                        </label>
                       </div>
                       <div className="editor-acciones">
                         <label className="editor-foto-btn">

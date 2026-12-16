@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useCatalogo } from '../lib/catalogo'
+import { whatsappUrl } from '../lib/whatsapp'
 import { fotoServicio } from '../data/fotosServicios'
 import {
   HORARIOS,
@@ -321,6 +322,12 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
   }
 
   function elegirBarbero(id) {
+    const b = barberos.find((x) => x.id === id)
+    if (b?.reserva_whatsapp && b.whatsapp) {
+      window.open(whatsappUrl(b.whatsapp), '_blank', 'noopener')
+      onCerrar()
+      return
+    }
     setForm((f) => ({ ...f, barbero: id }))
     setPaso('horario')
   }
@@ -584,8 +591,9 @@ export default function ReservaModal({ abierto, preseleccion, usuario, onCerrar 
                     <span className="op-texto">
                       <strong>{b.nombre}</strong>
                       {b.apodo && <em>"{b.apodo}"</em>}
+                      {b.reserva_whatsapp && <em>Coordina por WhatsApp</em>}
                     </span>
-                    <span className="op-precio flecha">›</span>
+                    <span className="op-precio flecha">{b.reserva_whatsapp ? 'WhatsApp' : '›'}</span>
                   </button>
                 ))}
               </div>
