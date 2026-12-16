@@ -32,14 +32,7 @@ function useCalibrarGorro() {
 
 export default function Barberos({ onReservar }) {
   const { barberos } = useCatalogo()
-  const reservar = (id) => {
-    const b = barberos.find((x) => x.id === id)
-    if (b?.reserva_whatsapp && b.whatsapp) {
-      window.open(whatsappUrl(b.whatsapp), '_blank', 'noopener')
-      return
-    }
-    onReservar({ barbero: id })
-  }
+  const reservar = (id) => onReservar({ barbero: id })
   const calibrando = useCalibrarGorro()
   const [ajustes, setAjustes] = useState({})
   const dragRef = useRef(null)
@@ -249,9 +242,7 @@ export default function Barberos({ onReservar }) {
                       {telefonoLindo(b.whatsapp)}
                     </a>
                   )}
-                  <span className="card-reservar">
-                    {b.reserva_whatsapp ? 'Coordinar por WhatsApp →' : 'Reservar turno →'}
-                  </span>
+                  <span className="card-reservar">Reservar turno →</span>
                 </div>
                 {calibrando && (
                   <div

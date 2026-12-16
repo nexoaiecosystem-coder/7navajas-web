@@ -918,7 +918,7 @@ export default function Panel({ usuario, onCuenta }) {
   }
 
   async function guardarBarbero(b) {
-    await guardarFila('barberos', b, ['nombre', 'apodo', 'whatsapp', 'reserva_whatsapp'])
+    await guardarFila('barberos', b, ['nombre', 'apodo', 'whatsapp'])
     await sincronizarAccesoBarbero(b)
   }
 
@@ -2086,14 +2086,6 @@ export default function Panel({ usuario, onCuenta }) {
                             aria-label="WhatsApp del barbero"
                           />
                         </div>
-                        <label className="editor-checkbox">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(valorDe(b, 'reserva_whatsapp'))}
-                            onChange={(e) => editar(b.id, 'reserva_whatsapp', e.target.checked)}
-                          />
-                          Arma su agenda por WhatsApp (no se reserva en la web con él)
-                        </label>
                       </div>
                       <div className="editor-acciones">
                         <label className="editor-foto-btn">

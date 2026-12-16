@@ -2332,19 +2332,6 @@ section {
   flex: 1 1 140px;
 }
 
-.editor-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--hueso-tenue);
-  font-family: var(--font-cuerpo);
-  font-size: 0.82rem;
-}
-
-.editor-checkbox input {
-  width: auto;
-}
-
 .panel-turno-manual {
   margin-top: 1rem;
 }
